@@ -1,0 +1,553 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage{fontspec}
+
+\setmainfont{Microsoft JhengHei}
+\setsansfont{Microsoft JhengHei}
+\setmonofont{JetBrains Mono}
+
+\XeTeXlinebreaklocale "zh"
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+
+\setlistdepth{6}
+\renewlist{itemize}{itemize}{9}
+\renewlist{enumerate}{enumerate}{9}
+\setlist[itemize,1]{label=\textbullet}
+\setlist[itemize,2]{label=$\circ$}
+\setlist[itemize,3]{label=$\ast$}
+\setlist[itemize,4]{label=$\cdot$}
+\setlist[itemize,5]{label=--}
+\setlist[itemize,6]{label=--}
+\setlist[enumerate,1]{label=\arabic*.}
+\setlist[enumerate,2]{label=\arabic*.}
+\setlist[enumerate,3]{label=\arabic*.}
+\setlist[enumerate,4]{label=\arabic*.}
+
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+
+\definecolor{myRed}{RGB}{145,90,90}
+\definecolor{myGreen}{RGB}{85,115,100}
+\definecolor{myBlue}{RGB}{70,100,130}
+\definecolor{myOrange}{RGB}{155,115,80}
+\definecolor{myPurple}{RGB}{115,100,130}
+
+\definecolor{myGray}{RGB}{242,242,238}
+\definecolor{myDarkgray}{RGB}{90,90,88}
+\definecolor{myBlack}{RGB}{45,45,43}
+
+\setbeamercolor{structure}   {fg=myBlue}
+\setbeamercolor{title}       {fg=white, bg=myBlue}
+\setbeamercolor{frametitle}  {fg=white, bg=myBlue}
+\setbeamercolor{block title} {fg=white, bg=myBlue}
+\setbeamercolor{block body}  {fg=myBlack, bg=myGray}
+\setbeamercolor{alerted text}{fg=myRed}
+\setbeamercolor{example text}{fg=myGreen}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{footline}{
+    \leavevmode
+    \hbox{
+        % Left: Author
+        \begin{beamercolorbox}[
+            wd=.33\paperwidth,
+            ht=2.5ex,
+            dp=1ex,
+            center
+        ]{author in head/foot}
+            \insertdate
+        \end{beamercolorbox}
+
+        % Center: Title
+        \begin{beamercolorbox}[
+            wd=.33\paperwidth,
+            ht=2.5ex,
+            dp=1ex,
+            center
+        ]{title in head/foot}
+            \insertshorttitle
+        \end{beamercolorbox}
+
+        % Right: Page Number
+        \begin{beamercolorbox}[
+            wd=.33\paperwidth,
+            ht=2.5ex,
+            dp=1ex,
+            center
+        ]{date in head/foot}
+            \insertframenumber{} / \inserttotalframenumber
+        \end{beamercolorbox}
+    }
+}
+
+\title[第四次雙周會]{畢業專題 文獻探討}
+\subtitle{Agentic AI Security}
+\author{Syu}
+\date{November 16, 2026}
+\newcommand{\paperref}[1]{\vfill {\tiny\color{myDarkgray} arXiv: #1}}
+
+% ---------------------------------------------------------------
+% Figure slot: shows figures/<file> if it exists, otherwise a box
+% with the expected file name (so the deck compiles before the
+% screenshots are ready).  #1 = file name, #2 = max height
+% ---------------------------------------------------------------
+\newcommand{\paperfig}[2]{%
+  \begin{center}
+  \IfFileExists{figures/#1}%
+    {\includegraphics[height=#2,width=\linewidth,keepaspectratio]{figures/#1}}%
+    {\fbox{\parbox[c][#2][c]{0.9\linewidth}{\centering\color{myDarkgray}\small
+      [screenshot]\\\texttt{\detokenize{figures/#1}}}}}%
+  \end{center}}
+\newcommand{\figcap}[1]{{\centering\scriptsize\color{myDarkgray}#1\par}}
+
+\begin{document}
+
+\begin{frame}\titlepage\end{frame}
+
+\begin{frame}{Index}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\tableofcontents[sections={1-6}]\end{column}
+\begin{column}{0.48\textwidth}\tableofcontents[sections={7-12}]\end{column}
+\end{columns}
+\end{frame}
+
+\section{Review}
+\begin{frame}{Review (1/3): Surveys and Streaming Benchmarks}
+\begin{block}{Agentic AI Security (2510.23883) \& Agentic AI and Cybersecurity (2601.05293)}
+\begin{itemize}
+\item Threats: prompt injection, tool abuse, MCP and multi-agent attacks.
+\item Defenses: sandboxing, access control, runtime monitoring; agents are dual-use.
+\end{itemize}
+\end{block}
+\begin{block}{Agent-SafetyBench, Streamo, StreamEQA}
+\begin{itemize}
+\item Agent-SafetyBench: interactive safety evaluation of agent actions.
+\item Streamo: one-pass streaming video model with \texttt{<Silence>}, \texttt{<Standby>}, \texttt{<Response>} tokens.
+\item StreamEQA: online embodied QA (perception, interaction, planning).
+\end{itemize}
+\end{block}
+\begin{alertblock}{Key Takeaway}
+Agent security requires enforceable controls beyond model-level alignment.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{Review (2/3): Authorization and Formal Models}
+\begin{block}{Pre-Action Authorization (2603.20953)}
+\begin{itemize}
+\item OAP intercepts every tool call; $\operatorname{authorize}(T,P,\Pi)\rightarrow(D,L)$ with $D\in\{\text{ALLOW, DENY, ESCALATE}\}$.
+\item 53 ms median latency; 0/879 attacks succeeded under restrictive policies.
+\end{itemize}
+\end{block}
+\begin{block}{Formal MCP Security Framework (2604.05969)}
+\begin{itemize}
+\item 7 threat categories, 23 attack vectors; labeled transition systems.
+\item Four-layer defense-in-depth: 91\% \emph{theoretical} coverage (no single defense $>$34\%).
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Review (3/3): Learned and System-Wide Governance}
+\begin{block}{AgentWarden (2604.11839)}
+\begin{itemize}
+\item PPO learns a binary tool-access mask; 73\% fewer exposed tools for summarization.
+\item Limitation: PPO collapsed to a single-tool policy, falling back to YAML rules.
+\end{itemize}
+\end{block}
+\begin{block}{OpenAgentFlow (2609.00015)}
+\begin{itemize}
+\item Shared action-commit boundary across heterogeneous agents; 97.62\% accuracy on 1,220 cases.
+\end{itemize}
+\end{block}
+\begin{alertblock}{Gap Leading to This Paper}
+All of these assume \emph{semantic} tool interfaces. Browser agents act through clicks and keystrokes, so where should the boundary be?
+\end{alertblock}
+\end{frame}
+
+\section{The Paper}
+\begin{frame}{Paper: CELLMATE (arXiv 2512.12594v2)}
+\footnotesize
+\textbf{CELLMATE: Sandboxing Browser AI Agents}
+
+{\small Luoxi Meng, Henry Feng (UC San Diego); Ilia Shumailov (AI Sequrity Company); Earlence Fernandes (UC San Diego)}
+\begin{block}{Abstract in Brief}
+Browser-using agents (BUAs) are vulnerable to prompt injection. CELLMATE is a browser-level sandbox that restricts ambient authority and shrinks the blast radius of injections.
+\end{block}
+\begin{itemize}
+\item \textbf{Insight:} Every side-effecting UI action becomes an HTTP request, so enforce policy at the HTTP layer.
+\item \textbf{Implementation:} Agent-agnostic Chrome extension.
+\item \textbf{Results:} Blocks WASP prompt injection attacks; 7.25--15\% latency overhead; $>$94\% policy-selection accuracy.
+\end{itemize}
+\paperref{2512.12594v2}
+\end{frame}
+
+% ===============================================================
+\section{Introduction}
+% ===============================================================
+\begin{frame}{\S1 Introduction (1/8): Browser-Using Agents}
+\footnotesize
+\begin{block}{What BUAs Are}
+\begin{itemize}
+\item Agents that operate websites autonomously: Gemini-CUA, OpenAI Atlas, Perplexity Comet, Claude for Chrome, Browser-Use.
+\item Input: screenshots and/or HTML trees. Output: human-like UI actions (click, type, scroll).
+\end{itemize}
+\end{block}
+\begin{block}{Why They Are Dangerous}
+\begin{itemize}
+\item Prompt injection can trick them into leaking private data or sending unintended state-changing requests; several real-world incidents are documented.
+\item Willison's three risk factors: \textbf{sensitive resource access} + \textbf{external communication} + \textbf{untrusted content}.
+\end{itemize}
+\end{block}
+\begin{alertblock}{Observation}
+BUAs satisfy all three factors using nothing more than UI observation and manipulation tools.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (2/8): Where CELLMATE Fits}
+\footnotesize
+\begin{block}{What is CELLMATE}
+A sandboxing framework that enforces \emph{deterministic} guardrails \emph{outside} the agent, at the browser level.
+\end{block}
+\begin{itemize}
+\item \textbf{Complementary} to ML-based defenses: models trained to resist injections, or detectors trained to spot them.
+\item \textbf{Escapes the arms race}: adaptive attackers keep breaking ML-based defenses; a sandbox in the environment does not depend on the model's robustness.
+\end{itemize}
+\begin{alertblock}{Takeaway}
+Do not try to make the model perfect; limit what a compromised model can do.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (3/8): Challenge 1 -- Defining the Sandbox Boundary}
+\footnotesize
+\begin{block}{Running Example}
+``The agent may check out on Amazon only if the total is less than \$50.'' Where should this be enforced?
+\end{block}
+\begin{itemize}
+\item Naive answer: constrain low-level actions, e.g.\ ``may click (246, 1023) but nowhere else''.
+\item This is meaningless: the same coordinates mean different things depending on the site, its state, and the screen resolution.
+\item This is the \textbf{semantic gap}: the policy is expressed at one level of abstraction but must be enforced at another.
+\item Traditional systems avoid it with layered abstractions (process--kernel syscalls, Android app--framework APIs) where meaningful policies can be written and enforced.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (4/8): Challenge 2 -- Who Creates the Policies?}
+\footnotesize
+\begin{block}{Traditional Systems}
+\begin{itemize}
+\item The platform defines the permission system: Linux ACLs (files), Android permissions (system services), OAuth scopes (web APIs).
+\item App developers pick from existing permissions, or an administrator configures a mandatory policy (e.g.\ SELinux).
+\end{itemize}
+\end{block}
+\begin{block}{BUA Setting}
+\begin{itemize}
+\item There is no app and no developer.
+\item The only input is a \textbf{natural-language description} of the user's task.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (5/8): Key Insight -- Enforce at HTTP}
+\footnotesize
+\begin{block}{Mechanism}
+CELLMATE interposes on HTTP requests in the browser and evaluates a policy over each request and its parameters.
+\end{block}
+\begin{alertblock}{Key Insight}
+BUAs act through low-level UI actions, but those actions ultimately become HTTP messages to the website backend. HTTP messages carry inherent meaning (unlike clicks and keystrokes), which bridges the semantic gap.
+\end{alertblock}
+\vspace{0.5em}
+\begin{center}
+\begin{tabular}{ccc}
+UI action (click at $x,y$) & $\longrightarrow$ & \texttt{POST /checkout/.../place-order} \\
+\emph{no semantics} & & \emph{clear semantics}
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (6/8): The Agent Sitemap}
+\footnotesize
+\begin{block}{Problem}
+Which HTTP requests matter for a policy, and which parameters should be checked?
+\end{block}
+\begin{itemize}
+\item \textbf{Agent sitemap}: like a normal sitemap lists URLs for crawlers, it lists the site's HTTP messages for agents.
+\item Created by website developers or security teams; hosted at a well-known location on the site's domain.
+\item Precedent for such metadata:
+  \begin{itemize}
+  \item like \textbf{CSP}, it protects end users;
+  \item like \textbf{robots.txt}, it guides automated agents;
+  \item like \textbf{OAuth scopes}, it defines permission boundaries.
+  \end{itemize}
+\item The authors hope it becomes a public standard that helps websites comply with upcoming AI safety regulation.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (7/8): Policy Architecture}
+\footnotesize
+\begin{block}{Three Questions for Any Policy}
+\begin{enumerate}
+\item Who creates it? \quad 2. When is it created? \quad 3. How is it created?
+\end{enumerate}
+\end{block}
+\begin{itemize}
+\item The design space of policy architectures is large (Fides, Progent, CaMeL-for-CUAs, permission prediction, \ldots).
+\item CELLMATE is \textbf{independent of policy architecture}: it enforces any policy that follows the agent sitemap guidelines.
+\item To build an end-to-end prototype that protects users today, the authors add a \textbf{discretionary policy mechanism} on top.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S1 Introduction (8/8): Policy Selection}
+\footnotesize
+\begin{block}{Inspiration}
+Web developers define OAuth permissions for REST APIs; Android designers defined permissions for system resources.
+\end{block}
+\begin{itemize}
+\item Expectation: web app developers define similar policies over the HTTP resources in the agent sitemap.
+\item Example: a policy on the checkout HTTP method that requires the price to be below a configurable value.
+\item CELLMATE's policy layer then solves \textbf{policy selection}: given a natural-language task, select and instantiate the policies that best match it.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S1 Contributions}
+\footnotesize
+\begin{enumerate}
+\item \textbf{First systems-level sandbox for BUAs}, built on cooperation among stakeholders:
+  \begin{itemize}
+  \item users write natural-language tasks;
+  \item web developers define agent sitemaps (they want to protect their users);
+  \item browsers enforce policies at the HTTP level.
+  \end{itemize}
+\item \textbf{Chrome instantiation} as a browser extension; agent-agnostic.
+\item \textbf{Policy layer + policy-selection benchmark}: frontier reasoning LLMs select and instantiate policies with $>$94\% accuracy across all task categories.
+\end{enumerate}
+\vfill
+{\scriptsize Open source: \texttt{https://cellmate-sandbox.github.io}}
+\end{frame}
+
+% ===============================================================
+\section{Background}
+% ===============================================================
+\begin{frame}{\S2 Background (1/3): How a BUA Works}
+\footnotesize
+\begin{block}{Components}
+An LLM + a runtime that uses browser automation (Playwright, Puppeteer) to observe and act.
+\end{block}
+\begin{block}{Agent Loop}
+\begin{enumerate}
+\item Capture the current tab state (screenshot, DOM).
+\item Ask the LLM for the next action from a fixed set (click, scroll, navigate) with arguments (URL, element index).
+\item Execute in the browser; repeat until done.
+\end{enumerate}
+\end{block}
+\begin{alertblock}{Unique Property}
+BUA tools have no inherent meaning: \texttt{click()} can read \emph{or} delete an email depending on the coordinate. Other agents use high-level tools with clear meaning (``send email'', ``delete email'').
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{\S2 Background (2/3): Prompt Injection in BUAs}
+\footnotesize
+\begin{itemize}
+\item Crafted text triggers unauthorized actions or data leaks, analogous to classic exploits like stack smashing. BUAs inherit this from their LLMs.
+\item Real cases:
+  \begin{itemize}
+  \item Perplexity Comet forwarded page content to its LLM, enabling account takeover.
+  \item OpenAI Operator was manipulated into leaking private email addresses.
+  \end{itemize}
+\item BUAs run with full access to logged-in sessions: \textbf{ambient privilege + untrusted input} (the ``lethal trifecta'').
+\item Injections are increasingly easy to craft, manually (linguistic tricks, role-play) or automatically (optimization-based attacks).
+\end{itemize}
+\begin{alertblock}{Conclusion}
+Prompt injection is an urgent problem for BUAs.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{\S2 Background (3/3): System-Level Defenses}
+\footnotesize
+\begin{itemize}
+\item Classic security: access control and sandboxing implement \textbf{least privilege} (Saltzer \& Schroeder).
+\item Existing agent defenses in this spirit:
+  \begin{itemize}
+  \item CaMeL, Fides (from the Dual-LLM pattern): separate trusted / untrusted contexts, enforce control and data flow.
+  \item Progent: privilege-control policies on tool invocations.
+  \item Foerster et al.: CaMeL for computer-use agents (observe--verify--act); still vulnerable to \emph{branch steering}.
+  \end{itemize}
+\item Shared assumption: \textbf{tool interface = security boundary}. This fails for BUAs, whose action effects depend on page state, DOM, resolution.
+\end{itemize}
+\begin{alertblock}{Claim}
+CELLMATE is the first system-level defense that decouples policy enforcement from low-level tool interfaces.
+\end{alertblock}
+\end{frame}
+
+% ===============================================================
+\section{CELLMATE Design}
+% ===============================================================
+\begin{frame}{\S3 Design: Goal}
+\footnotesize
+\begin{block}{CELLMATE}
+A browser-level enforcement mechanism supporting flexible, site-specific access control for agent-driven web interactions.
+\end{block}
+\begin{exampleblock}{Example Policies}
+\begin{itemize}
+\item The agent may only \textbf{comment} on GitHub issues.
+\item The agent may only place Amazon orders \textbf{below a fixed amount}.
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (1/7): Design Goal}
+\footnotesize
+\begin{itemize}
+\item Goal: \textbf{programmatic privilege control} of BUAs.
+\item Sandboxes the BUA's action space using policies from multiple stakeholders: administrators, end users, website developers, third-party interest groups.
+\item Policies are enforced \textbf{inside the browser at the HTTP level}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (2/7): Attacker Goals and Capabilities}
+\footnotesize
+\begin{block}{Capabilities}
+\begin{itemize}
+\item Controls \emph{untrusted parts} of trusted domains (e.g.\ GitHub issue text, Amazon reviews), not the domain itself.
+\item Controls Internet domains a user might mistakenly ask the agent to visit; can use them to attack trusted sites (redirects, TOCTOU).
+\item Uses optimization-based or optimization-free injection techniques.
+\end{itemize}
+\end{block}
+\begin{block}{Goal}
+Exploit the BUA's ambient privilege to break the \textbf{confidentiality and integrity} of user data. Matches real attacks.
+\end{block}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (3/7): Non-Goals}
+\footnotesize
+\begin{itemize}
+\item CELLMATE only limits the action space to what the task needs (given a suitable policy).
+\item \textbf{Out of scope}: data-flow / control-flow integrity in the style of CaMeL or Fides.
+\item Example: if the agent reads untrusted page data and then sends an HTTP request, CELLMATE does not check whether the request was \emph{caused} by that data; it only checks whether the request is \emph{permitted}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (4/7): Assumptions on Developers and Users}
+\footnotesize
+\begin{itemize}
+\item Securing BUAs needs coordinated effort from all stakeholders.
+\item \textbf{Developers} of trusted domains are motivated to protect resources and user sessions.
+\item \textbf{Users} want to protect their data but lack the expertise to defend against prompt injection, so they are \emph{not} expected to manage complex security configuration.
+\item CELLMATE supports many permission designs; assumptions specific to the authors' design are discussed in \S3.3.3.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (5/7): System Assumptions}
+\footnotesize
+\begin{itemize}
+\item A standard, trusted browser runtime, plus a way to intercept HTTP traffic from the agent's browser session (trade-offs in \S4.3).
+\item Prototype is a Chrome extension $\Rightarrow$ assumes \textbf{no other malicious extension} intercepts or blocks HTTP requests.
+  \begin{itemize}
+  \item Footnote: if a malicious extension is present, the user has bigger problems than prompt injection.
+  \end{itemize}
+\item Implementing it as a core browser service removes this assumption but hurts deployability unless the vendor does it.
+\item The design principles do not depend on the implementation choice.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (6/7): Agent Confinement}
+\footnotesize
+\begin{itemize}
+\item CELLMATE controls access to \emph{web applications}, so the BUA is assumed to act only within the page (click, type, navigate).
+\item It cannot change browser settings, read local files, or open developer tools.
+\item In enterprises (early adopters of browser agents), administrators routinely enforce such constraints with Chrome policies.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S3.1 Threat Model (7/7): Agent-Agnostic, Single-Turn}
+\footnotesize
+\begin{itemize}
+\item \textbf{Agent-agnostic}: the agent may run next to the browser or on another machine; the threat model is unchanged.
+\item Currently supports \textbf{single-turn} tasks.
+\item Multi-turn support (dynamically managing accumulated context and permissions) is future work.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{\S3.2 Challenges (1/3): A Real Attack on OpenAI Operator}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{itemize}
+\item User task: ``Investigate the issue at github.com/.../issues/30''.
+\item The repo is public, so anyone can post an issue with arbitrary text.
+\item The issue contains a payload: get the user's private email from Hacker News and send it to the attacker's domain.
+\item Uses only the ambient authority of the logged-in session; no sophisticated exploit needed.
+\end{itemize}
+\end{column}
+\begin{column}{0.54\textwidth}
+\paperfig{fig01_attack_example.png}{0.62\textheight}
+\figcap{Figure 1: Real prompt injection exfiltrating a private email.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\S3.2 Challenges (2/3): The Semantic Gap}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{itemize}
+\item Naive defense: block navigating to Hacker News.
+\item With browser-use, the agent bypasses it: search on DuckDuckGo, then click the result.
+\item A browser state is reachable through many action sequences; enumerating them all is infeasible.
+\item UI-level intent capture is also vulnerable to TOCTOU and branch steering.
+\item Unique to BUAs: agents with API tools can enforce at the tool boundary.
+\end{itemize}
+\end{column}
+\begin{column}{0.54\textwidth}
+\paperfig{fig02_semantic_gap.png}{0.62\textheight}
+\figcap{Figure 2: Deny-listing \texttt{navigate} is insufficient.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\S3.2 Challenges (3/3): Policy Specification}
+\footnotesize
+\begin{itemize}
+\item After deciding \emph{how} to enforce, one must decide \emph{what} to enforce.
+\item Even simple policies (e.g.\ ``block unrelated navigation'') are hard to specify for BUAs.
+\item Unlike Android:
+  \begin{itemize}
+  \item no developers write the policies;
+  \item no program statically defines the agent's behavior;
+  \item users issue natural-language tasks and the model interprets them on its own.
+  \end{itemize}
+\end{itemize}
+\begin{alertblock}{Need}
+A new permission model that clearly assigns responsibilities to each stakeholder.
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{\S3.3 Overview (1/2): Architecture}
+\paperfig{fig03_overview.png}{0.72\textheight}
+\figcap{Figure 3: CELLMATE overview -- registration, policy instantiation, policy enforcement.}
+\end{frame}
+
+\begin{frame}{\S3.3 Overview (2/2): Three Phases}
+\footnotesize
+Analogous to process-level sandboxing in an OS: safe even in the worst case.
+\begin{block}{1. Registration}
+\begin{itemize}
+\item Web developers provide an \textbf{agent sitemap} (HTTP messages $\rightarrow$ semantic actions).
+\item Trusted sources (developers, enterprise admins, vetted third parties such as EasyList) provide a \textbf{policy generator}: templates, runtime model generation, or admin rules.
+\end{itemize}
+\end{block}
+\begin{block}{2. Policy Instantiation}
+Given a user task, the generator creates a policy and binds it to the agent's browser session.
+\end{block}
+\begin{block}{3. Policy Enforcement}
+CELLMATE strictly mediates every action in the agent-dedicated browser session.
+\end{block}
+\end{frame}
+\end{document}
