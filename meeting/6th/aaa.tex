@@ -1,0 +1,272 @@
+% !TeX program = xelatex
+\documentclass[aspectratio=169]{beamer}
+\usepackage{fontspec}
+
+\setmainfont{Microsoft JhengHei}
+\setsansfont{Microsoft JhengHei}
+\setmonofont{JetBrains Mono}
+
+\XeTeXlinebreaklocale "zh"
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+
+\setlistdepth{6}
+\renewlist{itemize}{itemize}{9}
+\renewlist{enumerate}{enumerate}{9}
+\setlist[itemize,1]{label=\textbullet}
+\setlist[itemize,2]{label=$\circ$}
+\setlist[itemize,3]{label=$\ast$}
+\setlist[itemize,4]{label=$\cdot$}
+\setlist[itemize,5]{label=--}
+\setlist[itemize,6]{label=--}
+\setlist[enumerate,1]{label=\arabic*.}
+\setlist[enumerate,2]{label=\arabic*.}
+\setlist[enumerate,3]{label=\arabic*.}
+\setlist[enumerate,4]{label=\arabic*.}
+
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+
+\definecolor{myRed}{RGB}{145,90,90}
+\definecolor{myGreen}{RGB}{85,115,100}
+\definecolor{myBlue}{RGB}{70,100,130}
+\definecolor{myOrange}{RGB}{155,115,80}
+\definecolor{myPurple}{RGB}{115,100,130}
+
+\definecolor{myGray}{RGB}{242,242,238}
+\definecolor{myDarkgray}{RGB}{90,90,88}
+\definecolor{myBlack}{RGB}{45,45,43}
+
+\setbeamercolor{structure}   {fg=myBlue}
+\setbeamercolor{title}       {fg=white, bg=myBlue}
+\setbeamercolor{frametitle}  {fg=white, bg=myBlue}
+\setbeamercolor{block title} {fg=white, bg=myBlue}
+\setbeamercolor{block body}  {fg=myBlack, bg=myGray}
+\setbeamercolor{alerted text}{fg=myRed}
+\setbeamercolor{example text}{fg=myGreen}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{footline}{
+    \leavevmode
+    \hbox{
+        % Left: Author
+        \begin{beamercolorbox}[
+            wd=.33\paperwidth,
+            ht=2.5ex,
+            dp=1ex,
+            center
+        ]{author in head/foot}
+            \insertdate
+        \end{beamercolorbox}
+
+        % Center: Title
+        \begin{beamercolorbox}[
+            wd=.33\paperwidth,
+            ht=2.5ex,
+            dp=1ex,
+            center
+        ]{title in head/foot}
+            \insertshorttitle
+        \end{beamercolorbox}
+
+        % Right: Page Number
+        \begin{beamercolorbox}[
+            wd=.33\paperwidth,
+            ht=2.5ex,
+            dp=1ex,
+            center
+        ]{date in head/foot}
+            \insertframenumber{} / \inserttotalframenumber
+        \end{beamercolorbox}
+    }
+}
+
+\title[第六次雙周會]{畢業專題 文獻探討}
+\subtitle{CELLMATE: Sandboxing Browser AI Agents \\ \small{arXiv\,\,2512.12594v2}}
+\author{{\small Luoxi Meng, Henry Feng (UC San Diego); \\ Ilia Shumailov (AI Sequrity Company); \\ Earlence Fernandes (UC San Diego)}}
+\date{December 14, 2026}
+\newcommand{\paperref}[1]{\vfill {\tiny\color{myDarkgray} arXiv: #1}}
+
+% ---------------------------------------------------------------
+% Figure slot: shows figures/<file> if it exists, otherwise a box
+% with the expected file name (so the deck compiles before the
+% screenshots are ready).  #1 = file name, #2 = max height
+% ---------------------------------------------------------------
+\newcommand{\paperfig}[2]{%
+  \begin{center}
+  \IfFileExists{figures/#1}%
+    {\includegraphics[height=#2,width=\linewidth,keepaspectratio]{figures/#1}}%
+    {\fbox{\parbox[c][#2][c]{0.9\linewidth}{\centering\color{myDarkgray}\small
+      [screenshot]\\\texttt{\detokenize{figures/#1}}}}}%
+  \end{center}}
+\newcommand{\figcap}[1]{{\centering\scriptsize\color{myDarkgray}#1\par}}
+
+\begin{document}
+
+\begin{frame}\date{}\titlepage\end{frame}
+
+\begin{frame}{Index}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}\tableofcontents[sections={1-6}]\end{column}
+\begin{column}{0.48\textwidth}\tableofcontents[sections={7-12}]\end{column}
+\end{columns}
+\end{frame}
+
+\section{Review}
+\begin{frame}{Review (1/3): Browser-Using Agents}
+    \footnotesize
+    \begin{block}{BUA}
+        \begin{itemize}
+            \item LLM + Browser Automation
+            \item Screenshot / DOM $\rightarrow$ Click / Type / Scroll
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{Threats}
+        \begin{itemize}
+            \item Prompt Injection
+            \item Sensitive Data Leakage
+            \item Unauthorized State-Changing Actions
+            \item Untrusted Web Content
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Review (2/3): Existing Defenses}
+
+\begin{minipage}{0.48\textwidth}
+    \begin{block}{Model-Level}
+        \begin{itemize}
+            \item Prompt Injection Detection
+            \item Adversarial Training
+        \end{itemize}
+        \vspace{3em}
+    \end{block}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+    \begin{block}{System-Level}
+        \begin{itemize}
+            \item Access Control
+            \item Sandboxing
+        \end{itemize}
+        \vspace{3em}
+    \end{block}
+\end{minipage}
+
+\end{frame}
+
+\begin{frame}{Review (3/3): CELLMATE}
+\footnotesize
+
+\begin{block}{Core Insight}
+\begin{itemize}
+\item UI Actions $\rightarrow$ HTTP Requests
+\item HTTP Methods / URLs / Parameters = Semantic Information
+\item Enforcement at Browser HTTP Layer
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Key Takeaway}
+Decouple Security Enforcement from Agent Tool Interfaces.
+\end{alertblock}
+\end{frame}
+
+\section{Workflow}
+
+\begin{frame}{CELLMATE Workflow: Registration}
+    \noindent
+    \begin{minipage}{0.48\textwidth}
+        \raggedright
+        \begin{block}{Registration}
+            \begin{itemize}
+                \item Sitemap Construction and Maintenance
+                \item Policy Authoring
+            \end{itemize}
+        \end{block}
+        \begin{block}{e.g.}
+            Amazon web policy
+        \end{block}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft
+        \includegraphics[width=\linewidth]{fig/fig5.png}
+    \end{minipage}
+\end{frame}
+
+\begin{frame}{CELLMATE Workflow: Registration}
+    \includegraphics[width=\linewidth]{fig/fig6.png}
+\end{frame}
+
+\begin{frame}{CELLMATE Workflow: Policy Selection}
+    \noindent
+    \begin{minipage}{0.48\textwidth}
+        \raggedright
+        \begin{block}{Policy Selection}
+            \begin{itemize}
+                \item Predicts the web apps
+                \item Identifies the least-privileged subset of policies
+            \end{itemize}
+        \end{block}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft
+        \includegraphics[width=\linewidth]{fig/fig8.png}
+    \end{minipage}
+\end{frame}
+
+\begin{frame}{CELLMATE Workflow: Policy Enforcement}
+    \noindent
+    \begin{minipage}{0.48\textwidth}
+        \raggedright
+        \begin{block}{Policy Enforcement}
+            \begin{itemize}
+                \item Intercepting HTTP Requests
+                \item Enabling Fast Authorization Lookup
+                \item Enforcing Dynamic Policies
+                \item Stateful Policies
+                \item Freshness of Arguments
+            \end{itemize}
+        \end{block}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft
+        \includegraphics[width=\linewidth]{fig/fig9.png}
+    \end{minipage}
+\end{frame}
+
+\begin{frame}{Workflow}
+    \noindent
+    \begin{minipage}{0.48\textwidth}
+        \raggedright
+        \begin{block}{Registration}
+            Define sitemap and policy
+        \end{block}
+        \begin{block}{Policy Selection}
+            Selet minimium permission
+        \end{block}
+        \begin{block}{Policy Enforcement}
+            Intercepts HTTP messages and allows or denies each request given
+the policy
+        \end{block}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft
+        \includegraphics[width=\linewidth]{fig/fig3.png}
+    \end{minipage}
+\end{frame}
+
+\end{document}

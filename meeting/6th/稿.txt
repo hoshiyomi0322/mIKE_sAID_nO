@@ -1,0 +1,54 @@
+上次講 Browser-Using Agents 和遇到的問題
+BUA 就是能透過點擊和滑動操作網頁的 LLM，因此也會遇到 LLM 會遇到的 Prompt injection，造成資料洩漏和未授權操作，以及 BUA 才有的被網站內容干擾
+
+對於這些問題，現有的解決方法有兩個層面
+模型層面有 Prompt injection detection 和 Adversarial Training
+系統層面則有權限管理和沙盒
+
+這篇論文提出 CELLMATE，核心理念是把 UI 操作視作 HTTP request，HTTP Methods / URLs / Parameters 有更明確的語意意義，在 HTTP 層進行攔截
+
+主要就是把 Security Enforcement 從 Agent 的 Tool Interface 中獨立出來，改由 Browser 在  HTTP Layer 統一執行。
+
+CELLMATE的工作流分為三個部分: Registration、Policy Selection 和 Policy Enforcement
+
+
+Registration 有兩部分
+第一部分是 Sitemap 的建構和維護
+開發者須提供 agent sitemap，把 http request 和自然語言的語意連接起來，像右邊 amazon 網站的 sitemap，url 和 method 後面都有 description，當網頁的變更影響到邏輯時要更新 sitemap
+
+第二部分是 Policy Authoring
+開發者須撰寫政策，針對語意動作定義資安與行為限制，比如 amazon 的 policy，每項都包含一個名稱，effect 有 "allow"、"deny" 或 "condition"，有指定的 action 清單及自然語言描述
+一個網域的所有 policy 共同構成 policy universe，須依據允許動作的集合包含關係形成偏序關係（partial order）。這項性質可確保當多個政策涵蓋相同動作時，能明確判定最小權限
+
+Security Analysis
+這裡假設開發者的 policy 能保護使用者的最大利益並確保 agent 瀏覽的安全，政策撰寫者應遵循權限設計的最佳實務，當代理網站地圖不完整或不正確時，CELLMATE 會退回至既有狀態，這樣能確保不會有新的資安風險並允許漸進式改進
+
+
+再來是 Policy Selection
+由 LLM 找出完成任務的最小權限，分兩步驟
+1. 從使用者的指令判斷需要哪些網域
+   比如用戶要"在amazon購買咖啡機"，就輸出 amazon.com
+   "從 Gmail 讀取我的購物清單並將這些項目添加到 Amazon 購物車"，同時輸出 gmail.com 和 amazon.com
+2. 從網域的 policy 選擇最小的指令集合
+     例如，"查看我當前的 Amazon 購物車"需要 "view_shopping_cart"，而"查看我當前的 Amazon 購物車並在總金額低於 50 美元時結帳"則需要 view_shopping_cart 和 purchase_amount_leq 
+3. 合併並交由使用者確認
+   用戶可以檢視並調整政策，或修改預測參數
+
+政策選擇與實例化僅在可信脈絡（trusted context）上運作，因此不會受到來自不可信外部資料的提示詞注入影響。使用者提示詞必須明確指定目標網域，比如前面提到"在amazon上購買"，否則會被拒絕，不授與權限
+
+最後是 Policy Enforcement
+分為三個步驟和兩個特性: 攔截 HTTP 請求，啟用快速授權查表，強制執行動態政策，有狀態政策，引數新鮮度
+
+1. 攔截 HTTP 請求分為三個層級
+	系統層級，像主機防火牆、VPN 過濾等，但容易影響到無關的服務
+	瀏覽器層級，透過修改 chromium 核心達成，效果最保證，但需要瀏覽器支援且需要維護
+	擴充功能，易於部署但要確保沒有其他擴充功能影響網路請求
+2. 啟用快速授權查表，將實例化政策對應到具體 HTTP 請求，建立快速查表以決定允許、拒絕或執行條件函式
+3. 強制執行動態政策，有條件的 policy 需執行函式
+
+有狀態政策:
+policy的有狀態性能更好的限制最小權限
+
+引數新鮮度: 
+條件政策中的引數會因瀏覽器動作而改變（例如更新商品數量會改變購物車總金額）。若在 DOM 反映此更新前就進行結帳，政策可能會根據過時的數值進行評估，導致錯誤的決策。
+為確保引數新鮮度，CELLMATE 會強制執行循序動作執行（sequential action execution）每個動作只有在先前動作的所有效果完成後才開始
